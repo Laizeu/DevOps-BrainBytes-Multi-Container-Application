@@ -122,17 +122,23 @@ MongoDB uses Docker volumes to ensure data is not lost when containers stop or r
 ## 🔗 API Endpoints (Backend)  
 
 Chat with AI  
+```bash
 POST /api/messages  
+```
 
+```bash
 Request Body:  
 {  
   "text": "Hello AI"  
 }  
+```
 
+```bash
 Response:  
 {  
   "response": "AI-generated reply from Hugging Face"  
 }  
+```
 
 ## 🧠 Key Features  
 
