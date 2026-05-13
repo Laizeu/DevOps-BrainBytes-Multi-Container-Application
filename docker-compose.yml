@@ -1,38 +1,79 @@
 services:
-  # Frontend container
-  frontend:
-    build: ./frontend
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./frontend:/usr/src/app
-      - /usr/src/app/node_modules
-    depends_on:
-      - backend
-    restart: unless-stopped
 
-  # Backend API container
+  mongo:
+    image: mongo:7
+    container_name: brainbytes-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: brainbytes
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - brainbytes-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: brainbytes-backend
+    restart: unless-stopped
+    env_file: 
+     - ./backend/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/brainbytes
+      PORT: 5001
+      FRONTEND_URL: http://localhost:3000
     ports:
       - "5001:5001"
+    # Give the container explicit DNS so it can reach external internet
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+      - 1.1.1.1
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - brainbytes-net
     volumes:
       - ./backend:/usr/src/app
       - /usr/src/app/node_modules
-    environment: {}
-    depends_on:
-      - mongo
-    restart: unless-stopped
 
-  # MongoDB container
-  mongo:
-    image: mongo:latest
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: brainbytes-frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:5001
     ports:
-      - "27017:27017"
-    volumes:
-      - mongo-data:/data/db
-    restart: unless-stopped
+      - "3000:3000"
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    depends_on:
+      - backend
+    networks:
+      - brainbytes-net
 
-# Define volumes for persistent data
+networks:
+  brainbytes-net:
+    driver: bridge
+    driver_opts:
+      # Allow containers to reach external internet via host NAT
+      com.docker.network.bridge.enable_ip_masquerade: "true"
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
 volumes:
   mongo-data:
+    driver: local

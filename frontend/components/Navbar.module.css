@@ -1,0 +1,72 @@
+.nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    height: 64px;
+    background: rgba(13, 15, 20, 0.85);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  
+  .inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+  
+  .logoIcon {
+    font-size: 22px;
+    filter: drop-shadow(0 0 8px var(--amber));
+  }
+  
+  .logoText {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  
+  .logoAccent {
+    color: var(--amber);
+  }
+  
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  
+  .link {
+    padding: 6px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s, background 0.2s;
+  }
+  
+  .link:hover {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+  }
+  
+  .active {
+    color: var(--amber) !important;
+    background: var(--amber-dim) !important;
+  }
